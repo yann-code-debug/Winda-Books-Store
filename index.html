@@ -1,33 +1,319 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Winda Online Books Store</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #34495e;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: #ecf0f1;
+      border: none;
+      margin: 5px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+    main {
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .book-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 10px;
+      text-align: center;
+    }
+    .book-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    input[type="file"] {
+      margin-top: 8px;
+    }
+    .cart-section {
+      background: white;
+      padding: 20px;
+      margin: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .cart-section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .cart-section li {
+      margin: 10px 0;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cart-section button {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #checkout-btn {
+      background: #25d366;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    #checkout-btn:hover {
+      background: #128c7e;
+    }
+    .add-to-cart-btn {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .add-to-cart-btn:hover {
+      background: #2980b9;
+    }
+  </style>
 </head>
 <body>
   <header>
     <h1>Winda Online Books Store</h1>
-    <nav>
-      <button onclick="filterBooks('All')">All</button>
-      <button onclick="filterBooks('Fiksi')">Fiksi</button>
-      <button onclick="filterBooks('Non-Fiksi')">Non-Fiksi</button>
-      <button onclick="filterBooks('Biografi')">Biografi</button>
-      <button onclick="filterBooks('Edukasi')">Edukasi</button>
-      <button onclick="filterBooks('Komik')">Komik</button>
-    </nav>
   </header>
-
-  <main id="book-list" class="book-grid"></main>
+  <nav>
+    <button onclick="filterBooks('all')">Semua</button>
+    <button onclick="filterBooks('Fiksi')">Fiksi</button>
+    <button onclick="filterBooks('Non-Fiksi')">Non-Fiksi</button>
+    <button onclick="filterBooks('Biografi')">Biografi</button>
+    <button onclick="filterBooks('Edukasi')">Edukasi</button>
+    <button onclick="filterBooks('Komik')">Komik</button>
+  </nav>
+  <main id="book-list"></main>
 
   <section class="cart-section">
-    <h2>Cart</h2>
+    <h2>Keranjang Belanja</h2>
     <ul id="cart-list"></ul>
     <p>Total: Rp <span id="cart-total">0</span></p>
-    <a id="checkout-link" target="_blank">Checkout via WhatsApp</a>
+    <button id="checkout-btn" onclick="checkout()">Pesan via WhatsApp</button>
   </section>
 
-  <script src="script.js"></script>
+  <script>
+
+    const books = [
+      // Fiksi
+      { title: "Negeri 5 Menara", category: "Fiksi", desc: "Kisah perjuangan santri", price: 68000 },
+      { title: "Laskar Pelangi", category: "Fiksi", desc: "Petualangan anak Belitong", price: 72000 },
+      { title: "Perahu Kertas", category: "Fiksi", desc: "Kisah cinta dan mimpi", price: 69000 },
+      { title: "Dilan 1990", category: "Fiksi", desc: "Cinta remaja tahun 90an", price: 64000 },
+      { title: "Bumi", category: "Fiksi", desc: "Petualangan fantasi anak muda", price: 75000 },
+
+      // Non-Fiksi
+      { title: "Atomic Habits", category: "Non-Fiksi", desc: "Bangun kebiasaan baik", price: 85000 },
+      { title: "Seni Hidup Minimalis", category: "Non-Fiksi", desc: "Hidup sederhana bahagia", price: 79000 },
+      { title: "Berani Tidak Disukai", category: "Non-Fiksi", desc: "Psikologi kebebasan diri", price: 82000 },
+      { title: "The Subtle Art", category: "Non-Fiksi", desc: "Menghadapi hidup secara realistis", price: 88000 },
+      { title: "Start With Why", category: "Non-Fiksi", desc: "Temukan tujuan utama hidup", price: 86000 },
+
+      // Biografi
+      { title: "Habibie & Ainun", category: "Biografi", desc: "Kisah cinta presiden RI ke-3", price: 72000 },
+      { title: "Steve Jobs", category: "Biografi", desc: "Pendiri Apple yang jenius", price: 95000 },
+      { title: "Soekarno", category: "Biografi", desc: "Bapak Proklamator Indonesia", price: 88000 },
+      { title: "Nelson Mandela", category: "Biografi", desc: "Perjuangan melawan apartheid", price: 87000 },
+      { title: "Elon Musk", category: "Biografi", desc: "Miliarder teknologi masa depan", price: 93000 },
+
+      // Edukasi
+      { title: "Matematika SMA", category: "Edukasi", desc: "Teori dan soal matematika", price: 56000 },
+      { title: "Biologi Kelas X", category: "Edukasi", desc: "Materi dasar biologi", price: 53000 },
+      { title: "Fisika SMA", category: "Edukasi", desc: "Rumus dan konsep fisika", price: 58000 },
+      { title: "Kimia SMA", category: "Edukasi", desc: "Reaksi dan senyawa", price: 57000 },
+      { title: "Bahasa Inggris", category: "Edukasi", desc: "Grammar dan vocab", price: 60000 },
+
+      // Komik
+      { title: "One Piece", category: "Komik", desc: "Petualangan Luffy dan kru", price: 45000 },
+      { title: "Doraemon", category: "Komik", desc: "Robot kucing dari masa depan", price: 40000 },
+      { title: "Naruto", category: "Komik", desc: "Ninja yang mengejar mimpi", price: 47000 },
+      { title: "Detective Conan", category: "Komik", desc: "Anak detektif jenius", price: 49000 },
+      { title: "Attack on Titan", category: "Komik", desc: "Pertarungan melawan titan", price: 52000 }
+    ];
+
+    let cart = [];
+
+    function getImage(title) {
+      return localStorage.getItem(`book-image-${title}`);
+    }
+
+    function saveImage(title, file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(`book-image-${title}`, reader.result);
+        renderBooks(currentCategory);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setImageUrl(title) {
+      const url = prompt("Masukkan URL gambar:");
+      if (url) {
+        localStorage.setItem(`book-image-${title}`, url);
+        renderBooks(currentCategory);
+      }
+    }
+
+    function getCustomTitle(originalTitle) {
+      return localStorage.getItem(`book-title-${originalTitle}`);
+    }
+
+    function editTitle(originalTitle, element) {
+      const currentTitle = element.textContent;
+      const newTitle = prompt("Edit judul buku:", currentTitle);
+      
+      if (newTitle && newTitle.trim() !== "" && newTitle !== currentTitle) {
+        // Save custom title
+        localStorage.setItem(`book-title-${originalTitle}`, newTitle);
+        
+        // Update the display
+        element.textContent = newTitle;
+        
+        // Update cart items if they exist
+        cart.forEach(item => {
+          if (item.originalTitle === originalTitle || item.title === originalTitle) {
+            item.title = newTitle;
+            item.originalTitle = originalTitle;
+          }
+        });
+        
+        updateCart();
+      }
+    }
+
+    let currentCategory = "all";
+
+    function filterBooks(category) {
+      currentCategory = category;
+      renderBooks(category);
+    }
+
+    function renderBooks(category) {
+      const container = document.getElementById("book-list");
+      container.innerHTML = "";
+
+      books
+        .filter(book => category === "all" || book.category === category)
+        .forEach(book => {
+          const imgSrc = getImage(book.title) || "https://via.placeholder.com/150x220?text=Buku";
+          const bookEl = document.createElement("div");
+          bookEl.className = "book-card";
+          bookEl.innerHTML = `
+            <img src="${imgSrc}" alt="${book.title}">
+            <h3 onclick="editTitle('${book.title}', this)" style="cursor: pointer; color: #3498db;" title="Klik untuk edit judul">${getCustomTitle(book.title) || book.title}</h3>
+            <p>${book.desc}</p>
+            <p><strong>Rp${book.price.toLocaleString("id-ID")}</strong></p>
+            <div style="margin: 10px 0;">
+              <input type="file" accept="image/*" onchange="saveImage('${book.title}', this.files[0])" style="margin-bottom: 5px;" />
+              <br>
+              <button onclick="setImageUrl('${book.title}')" style="font-size: 12px; padding: 4px 8px;">Gunakan URL Gambar</button>
+            </div>
+            <button class="add-to-cart-btn" onclick="addToCart(${books.indexOf(book)})">Tambah ke Keranjang</button>
+          `;
+          container.appendChild(bookEl);
+        });
+    }
+
+    function addToCart(index) {
+      const book = books[index];
+      const customTitle = getCustomTitle(book.title);
+      const cartItem = {
+        ...book,
+        title: customTitle || book.title,
+        originalTitle: book.title
+      };
+      cart.push(cartItem);
+      updateCart();
+      alert(`${cartItem.title} telah ditambahkan ke keranjang!`);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartList = document.getElementById('cart-list');
+      const cartTotal = document.getElementById('cart-total');
+      
+      cartList.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((book, index) => {
+        total += book.price;
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>${book.title} - Rp${book.price.toLocaleString("id-ID")}</span>
+          <button onclick="removeFromCart(${index})">Hapus</button>
+        `;
+        cartList.appendChild(li);
+      });
+
+      cartTotal.textContent = total.toLocaleString("id-ID");
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('Keranjang masih kosong!');
+        return;
+      }
+
+      let message = "Halo! Saya ingin memesan buku berikut:%0A%0A";
+      let total = 0;
+
+      cart.forEach(book => {
+        message += `• ${book.title} - Rp${book.price.toLocaleString("id-ID")}%0A`;
+        total += book.price;
+      });
+
+      message += `%0ATotal: Rp${total.toLocaleString("id-ID")}%0A%0ATerima kasih!`;
+
+      // Replace with your WhatsApp number (include country code without +)
+      const whatsappNumber = "6281234567890";
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
+      
+      window.open(whatsappUrl, '_blank');
+    }
+
+    window.onload = () => filterBooks("all");
+  </script>
 </body>
 </html>
