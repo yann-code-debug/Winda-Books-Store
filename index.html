@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winda Online Books Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Winda Online Books Store</h1>
+    <nav>
+      <button onclick="filterBooks('All')">All</button>
+      <button onclick="filterBooks('Fiksi')">Fiksi</button>
+      <button onclick="filterBooks('Non-Fiksi')">Non-Fiksi</button>
+      <button onclick="filterBooks('Biografi')">Biografi</button>
+      <button onclick="filterBooks('Edukasi')">Edukasi</button>
+      <button onclick="filterBooks('Komik')">Komik</button>
+    </nav>
+  </header>
+
+  <main id="book-list" class="book-grid"></main>
+
+  <section class="cart-section">
+    <h2>Cart</h2>
+    <ul id="cart-list"></ul>
+    <p>Total: Rp <span id="cart-total">0</span></p>
+    <a id="checkout-link" target="_blank">Checkout via WhatsApp</a>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
